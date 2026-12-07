@@ -9,6 +9,7 @@ python3 --version
 python3 -m unittest
 python3 -m service actions
 python3 -m service --db state/demo.sqlite3 demo
+python3 -m service --db state/fallback.sqlite3 demo --scenario fixtures/fallback.json
 python3 -m service --db state/demo.sqlite3 audit
 python3 -m service --db state/demo.sqlite3 snapshot state/demo-backup.sqlite3
 python3 -m service inspect-snapshot state/demo-backup.sqlite3

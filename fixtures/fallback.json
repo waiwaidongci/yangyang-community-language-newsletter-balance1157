@@ -1,0 +1,236 @@
+[
+  {
+    "action": "stage-community-news",
+    "data": {
+      "feed": "fallback-feed",
+      "rows": [
+        {
+          "id": "bus-change",
+          "topic": "transit",
+          "priority": 8,
+          "deadline": 1796687200,
+          "urgent": false,
+          "editions": [
+            {
+              "language": "so",
+              "words": 31,
+              "cleared": true,
+              "reference": "draft-so"
+            }
+          ]
+        },
+        {
+          "id": "detour",
+          "topic": "transit",
+          "priority": 8,
+          "deadline": 1796723800,
+          "urgent": true,
+          "editions": [
+            {
+              "language": "en",
+              "words": 28,
+              "cleared": true,
+              "reference": "draft-en"
+            }
+          ]
+        },
+        {
+          "id": "hall-reopen",
+          "topic": "services",
+          "priority": 8,
+          "deadline": 1796687200,
+          "urgent": false,
+          "editions": [
+            {
+              "language": "en",
+              "words": 26,
+              "cleared": true,
+              "reference": "draft-en"
+            }
+          ]
+        }
+      ]
+    },
+    "expect": {
+      "accepted": 3
+    }
+  },
+  {
+    "action": "publish-newsletter-input",
+    "data": {
+      "feed": "fallback-feed",
+      "expected_version": 0,
+      "reason": "发布六十词下期简报来源"
+    },
+    "expect": {
+      "version": 1
+    }
+  },
+  {
+    "action": "balance-newsletter-editions",
+    "data": {
+      "plan_id": "sixty-word-match",
+      "known_at": 1796680000,
+      "start_at": 1796680600,
+      "end_at": 1796682400,
+      "languages": [
+        "en",
+        "es",
+        "so"
+      ],
+      "space": 60,
+      "required_topics": [
+        "transit",
+        "services"
+      ],
+      "previous_coverage": {
+        "en": 12,
+        "es": 2,
+        "so": 0
+      },
+      "issue": "january-round",
+      "limit": 2
+    },
+    "expect": {
+      "status": "recommendations"
+    }
+  },
+  {
+    "action": "open-newsletter-layout",
+    "data": {
+      "plan_id": "sixty-word-match",
+      "option_id": "detour:en+hall-reopen:en",
+      "handoff": "english-review",
+      "actor": "op-lin",
+      "at": 1796680020
+    },
+    "expect": {
+      "state": "review"
+    }
+  },
+  {
+    "action": "open-newsletter-layout",
+    "data": {
+      "plan_id": "sixty-word-match",
+      "option_id": "bus-change:so+hall-reopen:en",
+      "handoff": "somali-review",
+      "actor": "op-lin",
+      "at": 1796680040
+    },
+    "expect": {
+      "state": "review"
+    }
+  },
+  {
+    "action": "list-pending-handoffs",
+    "data": {},
+    "expect": {
+      "state": "review"
+    }
+  },
+  {
+    "action": "recheck-proposal",
+    "data": {
+      "plan_id": "sixty-word-match",
+      "option_id": "bus-change:so+hall-reopen:en",
+      "known_at": 1796680060
+    },
+    "expect": {
+      "validity": "current"
+    }
+  },
+  {
+    "action": "record-translation-clearance",
+    "data": {
+      "fact_id": "detour-withdrawn",
+      "subject": "detour",
+      "recorded_at": 1796680080,
+      "effective_at": 1796680080,
+      "state": {
+        "verified_languages": [],
+        "withdrawn": true
+      },
+      "expected_event": 0
+    },
+    "expect": {
+      "event": 1
+    }
+  },
+  {
+    "action": "recheck-proposal",
+    "data": {
+      "plan_id": "sixty-word-match",
+      "option_id": "detour:en+hall-reopen:en",
+      "known_at": 1796680085
+    },
+    "expect": {
+      "validity": "no_longer_recommended"
+    }
+  },
+  {
+    "action": "review-newsletter-layout",
+    "data": {
+      "handoff": "english-review",
+      "expected_sequence": 1,
+      "action": "approve",
+      "actor": "op-mira",
+      "at": 1796680090,
+      "note": "复核失效的英语交通版面"
+    },
+    "error": 409
+  },
+  {
+    "action": "review-newsletter-layout",
+    "data": {
+      "handoff": "english-review",
+      "expected_sequence": 1,
+      "action": "reject",
+      "actor": "op-mira",
+      "at": 1796680092,
+      "note": "晚到撤回记录使该版面失效，拒绝"
+    },
+    "expect": {
+      "state": "declined",
+      "sequence": 2
+    }
+  },
+  {
+    "action": "review-newsletter-layout",
+    "data": {
+      "handoff": "somali-review",
+      "expected_sequence": 1,
+      "action": "approve",
+      "actor": "op-mira",
+      "at": 1796680100,
+      "note": "候补按原词数和原依据顶上"
+    },
+    "expect": {
+      "state": "approved",
+      "sequence": 2
+    }
+  },
+  {
+    "action": "inspect-proposal",
+    "data": {
+      "plan_id": "sixty-word-match"
+    },
+    "expect": {
+      "status": "recommendations"
+    }
+  },
+  {
+    "action": "review-newsletter-layout",
+    "data": {
+      "handoff": "somali-review",
+      "expected_sequence": 2,
+      "action": "complete",
+      "actor": "op-mira",
+      "at": 1796682400,
+      "note": "签发并完结候补版面"
+    },
+    "expect": {
+      "state": "completed",
+      "sequence": 3
+    }
+  }
+]

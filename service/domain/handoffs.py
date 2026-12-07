@@ -130,11 +130,20 @@ def inbox(db, data):
         raise ValueError("Unknown handoff state")
     limit = feeds.number(data.get("limit", 20), "limit", 1, 100)
     items = db.execute("""
-        SELECT h.id, h.plan_id, h.option_id, h.opened_by, h.sequence, p.start_at, p.end_at, p.version
+        SELECT h.id, h.plan_id, h.option_id, h.opened_by, h.sequence, p.start_at, p.end_at, p.version, p.options
         FROM work_handoffs h JOIN business_plans p USING(plan_id) WHERE h.state=?
-        ORDER BY p.start_at, h.touched_at, h.id LIMIT ?
-    """, (state, limit))
-    return {"state": state, "handoffs": [dict(item) for item in items]}
+    """, (state,)).fetchall()
+    ranked = []
+    for row in items:
+        # The plan already ranks its layouts. Review order follows that ranking, so
+        # whichever handoff was opened first cannot decide which one is reviewed first.
+        options = json.loads(row["options"])
+        position = next((index for index, item in enumerate(options) if item["id"] == row["option_id"]), len(options))
+        shown = {key: row[key] for key in ("id", "plan_id", "option_id", "opened_by", "sequence",
+                                           "start_at", "end_at", "version")}
+        ranked.append(((row["start_at"], position, row["id"]), shown))
+    ranked.sort(key=lambda entry: entry[0])
+    return {"state": state, "handoffs": [shown for _, shown in ranked[:limit]]}
 
 
 def conflicts(db, data):
